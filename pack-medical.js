@@ -1,0 +1,30 @@
+(window.PACKS = window.PACKS || []).push({
+  id: "medical", title: "🩺 Tibbiyot", kind: "words",
+  items: [
+    ["doctor","shifokor"],["nurse","hamshira"],["patient","bemor"],["hospital","kasalxona"],["clinic","poliklinika, klinika"],
+    ["pharmacy","dorixona"],["ambulance","tez yordam"],["emergency","shoshilinch holat"],["surgery","jarrohlik"],["surgeon","jarroh"],
+    ["appointment","shifokor qabuli, uchrashuv"],["prescription","retsept"],["symptom","alomat"],["diagnosis","tashxis"],["treatment","davolash"],
+    ["therapy","terapiya"],["disease","kasallik"],["illness","kasallik, betoblik"],["infection","infeksiya"],["virus","virus"],
+    ["bacteria","bakteriya"],["fever","isitma"],["cough","yo'tal"],["cold","shamollash"],["flu","gripp"],
+    ["headache","bosh og'rig'i"],["stomachache","qorin og'rig'i"],["toothache","tish og'rig'i"],["pain","og'riq"],["sore throat","tomoq og'rig'i"],
+    ["runny nose","burun oqishi"],["sneeze","aksirmoq"],["dizziness","bosh aylanishi"],["nausea","ko'ngil aynishi"],["vomit","qusmoq"],
+    ["diarrhea","ich ketishi"],["constipation","qabziyat"],["rash","toshma"],["allergy","allergiya"],["swelling","shish"],
+    ["bruise","ko'kargan joy"],["wound","yara"],["fracture","suyak sinishi"],["sprain","bo'g'imning cho'zilishi"],["burn","kuyish"],
+    ["bleeding","qon ketishi"],["blood pressure","qon bosimi"],["blood test","qon tahlili"],["heart","yurak"],["lung","o'pka"],
+    ["liver","jigar"],["kidney","buyrak"],["stomach","oshqozon"],["brain","miya"],["bone","suyak"],
+    ["muscle","mushak"],["joint","bo'g'im"],["skin","teri"],["spine","umurtqa pog'onasi"],["throat","tomoq"],
+    ["vein","vena, tomir"],["artery","arteriya"],["diabetes","diabet"],["asthma","astma"],["cancer","saraton"],
+    ["stroke","insult"],["heart attack","yurak xuruji, infarkt"],["hypertension","gipertoniya"],["anemia","kamqonlik"],["pneumonia","zotiljam"],
+    ["migraine","migren"],["depression","depressiya"],["anxiety","xavotir"],["insomnia","uyqusizlik"],["vaccine","vaksina, emlash"],
+    ["injection","ukol"],["tablet","tabletka"],["capsule","kapsula"],["syrup","sirop"],["ointment","malham"],
+    ["painkiller","og'riq qoldiruvchi dori"],["antibiotic","antibiotik"],["dose","doza"],["side effect","yon ta'sir"],["overdose","dozadan oshib ketish"],
+    ["thermometer","termometr"],["stethoscope","stetoskop"],["X-ray","rentgen"],["MRI scan","MRT tekshiruvi"],["ultrasound","ultratovush tekshiruvi"],
+    ["test results","tahlil natijalari"],["blood donor","qon donori"],["blood transfusion","qon quyish"],["anesthesia","og'riqsizlantirish"],["recovery","sog'ayish"],
+    ["rehabilitation","reabilitatsiya"],["chronic","surunkali"],["acute","o'tkir"],["contagious","yuqumli"],["healthy","sog'lom"],
+    ["obesity","semizlik"],["nutrition","ovqatlanish"],["vitamin","vitamin"],["pregnant","homilador"],["pregnancy","homiladorlik"],
+    ["childbirth","tug'ish"],["midwife","doya"],["pediatrician","bolalar shifokori"],["dentist","tish shifokori"],["cavity","tish kariesi"],
+    ["filling","plomba"],["cardiologist","kardiolog"],["neurologist","nevrolog"],["dermatologist","dermatolog"],["psychiatrist","psixiatr"],
+    ["general practitioner","oilaviy shifokor"],["ward","kasalxona palatasi"],["waiting room","kutish xonasi"],["discharge","kasalxonadan chiqarish"],["health insurance","tibbiy sug'urta"],
+    ["first aid","birinchi yordam"],["sterile","steril"],["disinfect","dezinfeksiya qilmoq"],["face mask","yuz niqobi"],["hygiene","gigiyena"]
+  ]
+});
