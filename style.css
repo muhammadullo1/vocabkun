@@ -258,7 +258,7 @@ label.l{display:block;font-size:13px;color:var(--mute);margin-top:12px;font-weig
 /* statistika */
 .wkchart{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:14px 0 12px;align-items:end}
 .wk{display:flex;flex-direction:column;align-items:center;gap:4px}
-.wb{width:100%;height:90px;background:var(--surface2);border-radius:10px;display:flex;align-items:flex-end;overflow:hidden}
+.wb{width:100%;height:64px;background:var(--surface2);border-radius:10px;display:flex;align-items:flex-end;overflow:hidden}
 .wb i{display:block;width:100%;background:var(--acc2);border-radius:10px 10px 0 0}
 .wk.now .wb i{background:var(--acc)}
 .wn{font-size:11px;font-weight:700;min-height:14px;color:var(--text)}
@@ -462,3 +462,83 @@ body.pathbg{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 30%,v
 .zrow.gram .zn{background:#fff3d6;color:#b7791f}.zrow.gram.done .zn{background:var(--ok);color:#fff}
 
 .w-syn{margin-top:4px;font-size:13px;color:var(--mute)}.w-syn b{color:var(--acc-text,#0a6ea8)}.ex.syn{margin-top:8px;font-size:15px;opacity:.9}
+
+/* ===== Mashq: tartibli joylashuv ===== */
+.pset{padding:12px;display:flex;flex-direction:column;gap:10px}
+.pset .pick{border:0;border-bottom:0;padding:2px 4px;margin:0;border-radius:0;background:none}
+.pdir{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:2px solid var(--line);padding-top:10px}
+.pdir .seg{margin:0;flex:1;max-width:230px}
+.pdir .seg button{padding:8px 4px;font-size:13px;white-space:nowrap}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.hl,.ptile,.stg{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:5px;border-radius:22px;padding:12px 14px}
+.hl:active,.ptile:active,.stg:active{transform:translateY(2px);border-bottom-width:3px}
+.hl b,.ptile b,.stg b{font-size:16px;font-weight:800}
+.hl small,.ptile small,.stg small{color:var(--mute);font-size:12.5px;line-height:1.25}
+.hl .mi,.ptile .mi{width:42px;height:42px;border-radius:13px;margin-bottom:6px}
+.hl.hot{border-color:var(--acc);background:var(--acc-soft);outline:0}
+.hl .badge{position:absolute;top:10px;right:10px;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--acc);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
+.sgrid .stg{gap:0}
+.sgrid .si{width:auto;height:auto;display:flex;align-items:center;justify-content:space-between;width:100%}
+.sgrid .sn{position:absolute;top:10px;right:14px;font-size:24px;min-width:0}
+.sgrid .stg b{margin-top:6px}
+
+/* ===== Profil: sozlamalar ro'yxati ===== */
+.card>.stat3:first-child{margin-bottom:14px;padding-bottom:14px;border-bottom:2px solid var(--line)}
+.slist{padding:4px}
+.srow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:16px}
+.srow+.srow{border-top:2px solid var(--line);border-radius:0}
+.srow b{flex:1;font-size:16px}
+.srow .sv{color:var(--mute);font-size:14px;white-space:nowrap}
+.srow>.ic{color:var(--mute)}
+.si2{width:40px;height:40px;border-radius:12px;background:var(--acc-soft);color:var(--acc-text);display:grid;place-items:center;flex:none}
+.sub-top{justify-content:space-between}
+.sub-top h1{font-size:22px}
+
+/* ===== So'zlar: yagona qidiruv kartasi, Xarita: yig'iladigan darajalar ===== */
+.lfind{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:6;padding:6px;margin-bottom:12px}
+.lfind .search{margin:0}
+.lfind .search input{box-shadow:none;background:var(--surface2);border-radius:16px}
+.lfind .search input:focus{box-shadow:0 0 0 2px var(--acc)}
+.lfind .pick,.pset .pick{border:0;margin:0;padding:8px 10px;border-radius:0;background:none}
+.lfind .pick{margin-top:2px}
+.w-ex{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.pth-lv{width:100%;text-align:left;cursor:pointer;margin:12px 0 8px}
+button.pth-lv:first-of-type{margin-top:0}
+.pth-lv span{flex:1}
+.lvc{display:grid;place-items:center;color:var(--mute);transition:transform .2s}
+.pth-lv.open .lvc{transform:rotate(180deg)}
+.pth-lv:active{transform:scale(.98)}
+
+/* ===== Yagona qator tugmalari, Bosh tarmog'i, kompyuter/planshet ===== */
+.hrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:12px;padding:10px 14px 10px 12px;background:var(--surface);border:2px solid var(--line);border-bottom-width:5px;border-radius:22px}
+.hrow:active{transform:translateY(2px);border-bottom-width:3px}
+.hrow .mi{width:42px;height:42px;border-radius:13px;flex:none}
+.hrow .mid{flex:1;min-width:0}
+.hrow b{display:block;font-size:16px;font-weight:800}
+.hrow small{color:var(--mute);font-size:12.5px}
+.hrow.hot{border-color:var(--acc);background:var(--acc-soft)}
+.hrow .badge{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--acc);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
+.hrow>.ic{color:var(--mute);flex:none}
+.sstrip{display:grid;grid-template-columns:repeat(4,1fr);padding:6px}
+.sstrip .stg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:0;border-radius:16px;background:none;box-shadow:none;text-align:center}
+.sstrip .stg+.stg{border-left:2px solid var(--line);border-radius:0}
+.sstrip .sn{position:static;font-size:24px;font-weight:800;color:var(--acc-text)}
+.sstrip .slb{font-size:11px;letter-spacing:-.01em;color:var(--mute);font-weight:600}
+.sstrip .stg.s3 .sn{color:#e08a00}
+.hgrid{display:grid;gap:12px;margin-bottom:6px}
+.hgrid>*{margin:0}
+.hero{padding:16px 18px}
+.hero-big{font-size:38px;margin-top:8px}
+.hero .btn{margin-top:12px}
+@media (min-width:760px){
+  #app{max-width:960px}
+  .hgrid{grid-template-columns:1.25fr 1fr;align-items:stretch}
+  .hgrid:has(.hrow) .hero{grid-row:span 2}
+  .hgrid .hero .btn{margin-top:18px}
+  .mgrid{grid-template-columns:repeat(4,1fr)}
+  .mtile.wide{grid-column:span 2}
+  .pset{flex-direction:row;align-items:center;gap:0}
+  .pset .pick{flex:1}
+  .pdir{border-top:0;border-left:2px solid var(--line);padding:0 8px 0 18px;min-width:330px}
+  .pgrid{grid-template-columns:repeat(3,1fr)}
+}

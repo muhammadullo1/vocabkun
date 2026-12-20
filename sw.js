@@ -1,4 +1,4 @@
-const CACHE = "lugat-v29";
+const CACHE = "lugat-v33";
 const FILES = [
   "./", "index.html", "style.css", "app.js", "words.js", "zero.js", "grammar-check.js", "tenses1.js", "tenses2.js", "texts-read.js", "texts-read2.js", "texts-listen.js", "config.js",
   "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",

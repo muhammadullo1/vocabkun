@@ -84,7 +84,7 @@ const DEF = {
 let S = clone(DEF);
 let U = null;
 let sync = "", syncErr = "";
-const ui = { sec: null, cert: null, pexp: false, pstats: false, cal: null, les: null, tab: "home", lsrc: "all", psrc: "all", q: "", lim: 60, sess: null, pushed: false, notifMsg: "" };
+const ui = { psub: null, sec: null, cert: null, pexp: false, popen: {}, pstats: false, cal: null, les: null, tab: "home", lsrc: "all", psrc: "all", q: "", lim: 60, sess: null, pushed: false, notifMsg: "" };
 const hasCfg = !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey);
 let fbAuth = null, fbDb = null;
 
@@ -185,12 +185,12 @@ function weekStats() {
   return out;
 }
 const stageOf = en => { const e = S.srs[en]; if (!e) return isFav(en) ? 0 : -1; return e.b <= 1 ? 1 : (e.b <= 3 ? 2 : 3); };
-const STAGES = [["Saqlangan", "Belgilab qo'ygan so'zlaringiz", "star"], ["O'rganilmoqda", "Mashqda; xato qilsangiz bu bosqichga qaytadi", "repeat"], ["O'rganildi", "Yaxshi biladigan so'zlaringiz", "check"], ["Mustahkam", "Uzoq muddatga eslab qolingan", "cards"]];
+const STAGES = [["Saqlangan", "Belgilaganlaringiz", "star"], ["O'rganilmoqda", "Mashqda", "repeat"], ["O'rganildi", "Yaxshi bilasiz", "check"], ["Mustahkam", "Uzoq eslab qolingan", "cards"]];
 function stagesHTML() {
   const cnt = [0, 0, 0, 0]; Object.keys(S.srs).forEach(en => { cnt[stageOf(en)]++; });
   Object.keys(S.fav).forEach(en => { if (isFav(en) && !S.srs[en]) cnt[0]++; });
-  const rows = STAGES.map((g, i) => `<button class="stg s${i}" data-a="stage" data-v="${i}"><span class="si">${ic(g[2], 28)}</span><span><b>${g[0]}</b><small>${g[1]}</small></span><span class="sn">${cnt[i]}</span></button>`);
-  return `<section><div class="sec"><h2>Mening so'zlarim</h2></div>${rows.join('<i class="arr"></i>')}</section>`;
+  const rows = STAGES.map((g, i) => `<button class="stg s${i}" data-a="stage" data-v="${i}"><span class="sn">${cnt[i]}</span><span class="slb">${g[0]}</span></button>`);
+  return `<section><div class="sec"><h2>Mening so'zlarim</h2></div><div class="card sstrip">${rows.join("")}</div></section>`;
 }
 const INTERVALS = [1, 2, 4, 8, 16, 32];
 const isDue = en => { const e = S.srs[en]; return !!e && e.d <= dayStr(); };
@@ -342,7 +342,7 @@ function viewLogin() {
 
 function dueBanner() {
   const n = itemsFor("due").length;
-  return n ? `<button class="mode" data-a="startDue"><span class="mi">${ic("repeat", 26)}</span><span><b>Takrorlash vaqti</b><small>${n} ta so'z kutmoqda</small></span>${ic("chev", 20)}</button>` : "";
+  return n ? `<button class="hrow hot" data-a="startDue"><span class="mi">${ic("repeat", 22)}</span><span class="mid"><b>Takrorlash vaqti</b><small>${n} ta so'z kutmoqda</small></span><i class="badge">${n}</i>${ic("chev", 20)}</button>` : "";
 }
 function viewHome() {
   if (ui.sec) return viewSection();
@@ -355,9 +355,9 @@ function viewHome() {
   const rowOf = g => { const c = cnt[g.id] || { t: 0, k: 0 }; return `<button class="lrow" data-a="openSrc" data-v="${esc(g.id)}"><span class="ti" style="margin:0">${g.e ? esc(g.e) : ic("book")}</span><span class="mid"><b>${esc(g.name)}</b><div class="bar"><i style="width:${pct(c.k, c.t)}%"></i></div></span><span class="cnt">${c.k}/${c.t}</span></button>`; };
   const exam = typeOf("exam"), daily = typeOf("daily"), work = typeOf("work").concat(typeOf("phrases"));
   return `<div class="brand"><img src="icon.svg" alt="" width="30" height="30"><b>WordUz</b></div><header class="top"><div class="who">${avatar()}<div style="min-width:0"><div class="sub">${greet()}</div><div class="name">${esc(firstName())}</div></div></div><button class="icon-btn" data-a="tab" data-v="profile" aria-label="Sozlamalar">${ic("sliders")}</button></header>
-  <section class="hero"><div class="hero-row"><div><span class="streak">${ic("flame", 18)} ${st} kunlik seriya</span><div class="hero-big">${t}<span>/${goal}</span></div><div class="hero-sub">Bugun o'rganilgan yangi so'zlar</div></div><div class="ringbox">${ring(t / goal)}<span class="ringtxt">${Math.round(Math.min(1, t / goal) * 100)}%</span></div></div><button class="btn light" data-a="quick">Mashq boshlash ${ic("chev", 18)}</button></section>
+  <div class="hgrid"><section class="hero"><div class="hero-row"><div><span class="streak">${ic("flame", 18)} ${st} kunlik seriya</span><div class="hero-big">${t}<span>/${goal}</span></div><div class="hero-sub">Bugun o'rganilgan yangi so'zlar</div></div><div class="ringbox">${ring(t / goal)}<span class="ringtxt">${Math.round(Math.min(1, t / goal) * 100)}%</span></div></div><button class="btn light" data-a="quick">Mashq boshlash ${ic("chev", 18)}</button></section>
   ${dueBanner()}
-  ${w ? `<section class="card wotd"><div class="sub">Kun so'zi</div><div class="wrow"><div><div class="big-en">${esc(w.en)}</div><div class="w-uz">${esc(w.uz)}</div>${w.ex ? `<div class="w-ex">${esc(w.ex)}</div>` : ""}</div><div class="w-act"><button class="round" data-a="say" data-en="${esc(w.en)}" aria-label="Talaffuz">${ic("volume", 20)}</button><button class="round fav${isFav(w.en) ? " on" : ""}" data-a="fav" data-en="${esc(w.en)}" aria-label="Sevimli">${ic("star", 20)}</button></div></div></section>` : ""}
+  ${w ? `<section class="card wotd"><div class="sub">Kun so'zi</div><div class="wrow"><div><div class="big-en">${esc(w.en)}</div><div class="w-uz">${esc(w.uz)}</div>${w.ex ? `<div class="w-ex">${esc(w.ex)}</div>` : ""}</div><div class="w-act"><button class="round" data-a="say" data-en="${esc(w.en)}" aria-label="Talaffuz">${ic("volume", 20)}</button><button class="round fav${isFav(w.en) ? " on" : ""}" data-a="fav" data-en="${esc(w.en)}" aria-label="Sevimli">${ic("star", 20)}</button></div></div></section>` : ""}</div>
   <div class="sec"><h2>Bo'limlar</h2></div>
   <div class="mgrid">
     <button class="mtile wide" data-a="sec" data-v="zero"><b>0 dan</b><small>Alifbodan boshlab, ketma-ket darslar</small><span class="mic">${ic("zap", 38)}</span></button>
@@ -478,35 +478,36 @@ function listHTML() {
 }
 function viewLibrary() {
   return `<header class="top"><h1>So'zlarim</h1><button class="icon-btn" data-a="addWord" aria-label="So'z qo'shish">${ic("plus")}</button></header>
-  <div class="sec"><h2>Barcha so'zlar</h2></div>
-  <div class="search">${ic("search", 18)}<input id="q" type="search" placeholder="Qidirish: inglizcha yoki o'zbekcha" value="${esc(ui.q)}" autocomplete="off"></div>
-  ${picker(ui.lsrc, "lsrc")}<div id="list">${listHTML()}</div>`;
+  <div class="card lfind"><div class="search">${ic("search", 18)}<input id="q" type="search" placeholder="Qidirish: inglizcha yoki o'zbekcha" value="${esc(ui.q)}" autocomplete="off"></div>${picker(ui.lsrc, "lsrc")}</div>
+  <div id="list">${listHTML()}</div>`;
 }
 
 function viewPractice() {
-  const L = itemsFor(ui.psrc), kn = L.filter(w => isKnown(w.en)).length, nd = itemsFor("due").length;
-  const md = (v, i, t, d) => `<button class="mode" data-a="start" data-v="${v}"><span class="mi">${ic(i, 26)}</span><span><b>${t}</b><small>${d}</small></span>${ic("chev", 20)}</button>`;
+  const nd = itemsFor("due").length;
+  const pt = (v, i, t, d) => `<button class="ptile" data-a="start" data-v="${v}"><span class="mi">${ic(i, 24)}</span><b>${t}</b><small>${d}</small></button>`;
   return `<header class="top"><h1>Mashq</h1></header>
-  ${picker(ui.psrc, "psrc")}
-  <button class="mode${nd ? " hot" : ""}" data-a="startDue"><span class="mi">${ic("repeat", 26)}</span><span><b>Takrorlash</b><small>${nd ? nd + " ta so'z takrorlashni kutmoqda" : "Hozircha takrorlash kerak so'z yo'q"}</small></span>${ic("chev", 20)}</button>
-  <button class="mode" data-a="levelTest"><span class="mi">${ic("star", 26)}</span><span><b>Daraja aniqlash testi</b><small>${S.level ? "Oxirgi natija: " + esc(S.level.l) + " · " : ""}20 ta savol, A1 dan C1 gacha</small></span>${ic("chev", 20)}</button>
-  <div class="card"><div class="sub">Yo'nalish</div>${seg("setDir", [["en-uz", "Inglizcha → O'zbekcha"], ["uz-en", "O'zbekcha → Inglizcha"]], S.set.dir)}<p class="sub" style="margin-top:10px">Tanlangan bo'lim: ${esc(srcLabel(ui.psrc))}</p></div>
-  ${md("cards", "cards", "Kartalar", "Ag'daring, so'ng \"Bilaman\" yoki \"Bilmayman\"")}
-  ${md("quiz", "quiz", "Test", "4 ta javobdan to'g'risini tanlang")}
-  ${md("type", "pen", "Yozish", "Tarjimani o'zingiz yozing")}
-  ${md("fill", "lines", "Bo'sh joyni to'ldiring", "Gapdagi tushib qolgan so'zni yozing")}
-  ${md("listen", "phones", "Eshitib yozing", "So'zni eshiting va inglizchasini yozing")}
-  ${md("match", "grid", "Juftlash", "So'z va tarjimasini juftlang")}
+  <div class="card pset">${picker(ui.psrc, "psrc")}<div class="pdir"><span class="sub">Yo'nalish</span>${seg("setDir", [["en-uz", "EN → UZ"], ["uz-en", "UZ → EN"]], S.set.dir)}</div></div>
+  <button class="hrow${nd ? " hot" : ""}" data-a="startDue"><span class="mi">${ic("repeat", 24)}</span><span class="mid"><b>Takrorlash</b><small>${nd ? nd + " ta so'z kutmoqda" : "Hozircha takrorlanadigan so'z yo'q"}</small></span>${nd ? `<i class="badge">${nd}</i>` : ""}${ic("chev", 20)}</button>
+  <div class="sec"><h2>Mashq turlari</h2></div>
+  <div class="pgrid">
+    ${pt("cards", "cards", "Kartalar", "Bilaman / Bilmayman")}
+    ${pt("quiz", "quiz", "Test", "4 ta javobdan tanlang")}
+    ${pt("type", "pen", "Yozish", "Tarjimani yozing")}
+    ${pt("fill", "lines", "Bo'sh joy", "Tushgan so'zni yozing")}
+    ${pt("listen", "phones", "Eshitib yozing", "Eshiting va yozing")}
+    ${pt("match", "grid", "Juftlash", "So'z va tarjima")}
+  </div>
+  <button class="hrow" data-a="levelTest"><span class="mi">${ic("star", 24)}</span><span class="mid"><b>Daraja testi</b><small>${S.level ? "Oxirgi natija: " + esc(S.level.l) : "20 ta savol, A1–C1 darajangizni aniqlang"}</small></span>${ic("chev", 20)}</button>
   ${stagesHTML()}`;
 }
 
-function statsCard() {
+function statsCard(top) {
   const w = weekStats(), mx = Math.max(1, ...w.map(x => x.r)), tr = w.reduce((a, x) => a + x.r, 0), tc = w.reduce((a, x) => a + x.c, 0);
   const total = Object.values(S.days).reduce((a, x) => a + x[0], 0), nSrs = Object.keys(S.srs).length;
   const bars = w.map(x => `<div class="wk${x.today ? " now" : ""}"><span class="wn">${x.r || ""}</span><div class="wb"><i style="height:${x.r ? Math.max(8, Math.round(x.r / mx * 100)) : 0}%"></i></div><span class="wd">${x.n}</span></div>`).join("");
-  return `<div class="card"><b>Statistika</b><p class="sub" style="margin:4px 0 0">So'nggi 7 kunda javob berilgan savollar</p><div class="wkchart">${bars}</div>
-    <div class="stat3 flat"><div><b>${tr}</b><span>bu hafta</span></div><div><b>${tr ? Math.round(tc / tr * 100) : 0}%</b><span>to'g'ri javob</span></div><div><b>${nSrs}</b><span>takrorlashda</span></div></div>
-    <p class="sub" style="margin:10px 0 0">Jami javoblar: ${total}</p></div>`;
+  return `<div class="card">${top || ""}<b>Statistika</b><p class="sub" style="margin:4px 0 0">So'nggi 7 kunda javob berilgan savollar</p><div class="wkchart">${bars}</div>
+    ${top ? "" : `<div class="stat3 flat"><div><b>${tr}</b><span>bu hafta</span></div><div><b>${tr ? Math.round(tc / tr * 100) : 0}%</b><span>to'g'ri javob</span></div><div><b>${nSrs}</b><span>takrorlashda</span></div></div>
+    <p class="sub" style="margin:10px 0 0">Jami javoblar: ${total}</p>`}</div>`;
 }
 function viewProfile() {
   const cnt = groupCounts(), A = itemsFor("all"), kn = A.filter(x => isKnown(x.en)).length, N = S.set.notif;
@@ -515,21 +516,29 @@ function viewProfile() {
   const account = U.guest
     ? `<div class="acc">${avatar()}<div class="mid"><b>Hisobsiz rejim</b><span class="sub">Ma'lumot faqat shu telefonda</span></div></div><button class="gbtn" style="max-width:none" data-a="login"><span class="g"><b>G</b></span>Google bilan kirish</button><p class="sub" style="margin-top:8px">Kirsangiz, hozirgi natijalaringiz akkauntga qo'shiladi.</p>`
     : `<div class="acc">${avatar()}<div class="mid"><b>${esc((S.prof && S.prof.n) || U.name || firstName())}</b><span class="sub">${esc(U.email)}</span><a class="sub" data-a="onb" style="text-decoration:underline;cursor:pointer">Ma'lumotlarim</a></div><button class="icon-btn" data-a="logout" aria-label="Chiqish">${ic("logout")}</button></div>${sync === "err" ? `<p class="sub" style="margin-top:10px">Sinxronlanmadi. Xato: <b>${esc(syncErr || "nomalum")}</b>. Ilovani yopib qayta ochsangiz, qayta uriniladi.</p>` : ""}`;
-  return `<header class="top"><h1>Profil</h1></header>
-  <div class="card">${account}</div>
-  <div class="card stat3"><div><b>${streakNow()}</b><span>kun seriya</span></div><div><b>${kn}</b><span>o'rganilgan so'z</span></div><div><b>${S.stats.best || 0}</b><span>eng uzun seriya</span></div></div>
-  ${statsCard()}
-  <div class="card"><b>Ko'rinish</b>${seg("setMode", [["system", "Tizim"], ["light", "Kunduzgi"], ["dark", "Tungi"]], S.set.mode)}
-    <div class="sw-row">${ACCENTS.map(a => `<button class="sw" style="background:${a[2]}" data-a="setAccent" data-v="${a[0]}" aria-label="${a[1]}">${S.set.accent === a[0] ? ic("check", 20) : ""}</button>`).join("")}</div></div>
-  <div class="card"><b>O'rganish</b><label class="l">Yo'nalish</label>${seg("setDir", [["en-uz", "EN → UZ"], ["uz-en", "UZ → EN"]], S.set.dir)}
-    <label class="l">Kunlik maqsad (yangi so'z)</label>${seg("setGoal", [[5, "5"], [10, "10"], [20, "20"], [30, "30"]], S.set.goal)}</div>
-  <div class="card"><div class="line"><div><b>Eslatma bildirishnomasi</b><div class="sub">«Tarjimasini bilasizmi?» deb so'raydi</div></div><button class="toggle${N.on ? " on" : ""}" data-a="notifToggle" aria-label="Eslatma"></button></div>
+  const sub = ui.psub;
+  if (sub) {
+    const T = { look: "Ko'rinish", learn: "O'rganish", notif: "Eslatmalar", mine: "O'z so'zlarim" }[sub] || "Sozlamalar";
+    const body = {
+      look: `<div class="card"><b>Rejim</b>${seg("setMode", [["system", "Tizim"], ["light", "Kunduzgi"], ["dark", "Tungi"]], S.set.mode)}<label class="l">Rang</label><div class="sw-row">${ACCENTS.map(a => `<button class="sw" style="background:${a[2]}" data-a="setAccent" data-v="${a[0]}" aria-label="${a[1]}">${S.set.accent === a[0] ? ic("check", 20) : ""}</button>`).join("")}</div></div>`,
+      learn: `<div class="card"><label class="l" style="margin-top:0">Yo'nalish</label>${seg("setDir", [["en-uz", "EN → UZ"], ["uz-en", "UZ → EN"]], S.set.dir)}<label class="l">Kunlik maqsad (yangi so'z)</label>${seg("setGoal", [[5, "5"], [10, "10"], [20, "20"], [30, "30"]], S.set.goal)}</div>`,
+      notif: `<div class="card"><div class="line"><div><b>Eslatma bildirishnomasi</b><div class="sub">«Tarjimasini bilasizmi?» deb so'raydi</div></div><button class="toggle${N.on ? " on" : ""}" data-a="notifToggle" aria-label="Eslatma"></button></div>
     <label class="l">Qaysi bo'limdan</label><select class="field" id="nsrc">${SECTIONS.map(([t, items]) => `<optgroup label="${esc(t)}">${items.map(o => `<option value="${esc(o[0])}"${N.src === o[0] ? " selected" : ""}>${esc(o[1])}</option>`).join("")}</optgroup>`).join("")}</select>
     <label class="l">Necha daqiqada bir marta</label><input class="field" id="nmin" type="number" min="1" max="1440" value="${N.min}">
     <button class="btn soft" style="margin-top:12px" data-a="notifTest">${ic("bell", 18)} Sinab ko'rish</button>
-    <p class="sub" style="margin-top:8px">Ruxsat: ${esc(perm)}. Hozircha ilova ochiq yoki fonda turganda ishlaydi, ekran o'chiq paytda kelishi kafolatlanmagan.${ui.notifMsg ? "<br><b>" + esc(ui.notifMsg) + "</b>" : ""}</p></div>
-  <div class="card"><div class="line"><b>O'z so'zlarim (${mine.length})</b><button class="icon-btn" style="width:38px;height:38px" data-a="addWord" aria-label="Qo'shish">${ic("plus", 20)}</button></div>
-    ${mine.map(c => `<div class="mine"><div><b>${esc(c.en)}</b><div class="sub">${esc(c.uz)}</div></div><button class="mini" data-a="delWord" data-en="${esc(c.en)}" aria-label="O'chirish">${ic("trash", 18)}</button></div>`).join("")}</div>
+    <p class="sub" style="margin-top:8px">Ruxsat: ${esc(perm)}. Hozircha ilova ochiq yoki fonda turganda ishlaydi, ekran o'chiq paytda kelishi kafolatlanmagan.${ui.notifMsg ? "<br><b>" + esc(ui.notifMsg) + "</b>" : ""}</p></div>`,
+      mine: `<div class="card"><div class="line"><b>So'zlar (${mine.length})</b><button class="icon-btn" style="width:38px;height:38px" data-a="addWord" aria-label="Qo'shish">${ic("plus", 20)}</button></div>
+    ${mine.length ? mine.map(c => `<div class="mine"><div><b>${esc(c.en)}</b><div class="sub">${esc(c.uz)}</div></div><button class="mini" data-a="delWord" data-en="${esc(c.en)}" aria-label="O'chirish">${ic("trash", 18)}</button></div>`).join("") : `<p class="sub" style="margin-top:6px">Hali o'z so'zingiz yo'q. + tugmasi bilan qo'shing.</p>`}</div>`
+    }[sub] || "";
+    return `<header class="top sub-top"><button class="icon-btn" data-a="pback" aria-label="Orqaga">${ic("back")}</button><h1>${T}</h1><span style="width:44px"></span></header>${body}`;
+  }
+  const acn = (ACCENTS.find(a => a[0] === S.set.accent) || ACCENTS[0])[1];
+  const row = (v, i, t, val) => `<button class="srow" data-a="psub" data-v="${v}"><span class="si2">${ic(i, 22)}</span><b>${t}</b><span class="sv">${esc(val)}</span>${ic("chev", 20)}</button>`;
+  const top = `<div class="stat3"><div><b>${streakNow()}</b><span>kun seriya</span></div><div><b>${kn}</b><span>o'rganilgan so'z</span></div><div><b>${S.stats.best || 0}</b><span>eng uzun seriya</span></div></div>`;
+  return `<header class="top"><h1>Profil</h1></header>
+  <div class="card">${account}</div>
+  ${statsCard(top)}
+  <div class="card slist">${row("look", "moon", "Ko'rinish", acn)}${row("learn", "book", "O'rganish", (S.set.dir === "en-uz" ? "EN → UZ" : "UZ → EN") + " · " + S.set.goal + " ta")}${row("notif", "bell", "Eslatmalar", N.on ? "Yoqilgan" : "O'chiq")}${row("mine", "plus", "O'z so'zlarim", String(mine.length))}</div>
   ${U.guest ? `<button class="btn no" data-a="logout">Chiqish</button>` : ""}`;
 }
 
@@ -661,9 +670,10 @@ function render() {
 }
 function go(tab) {
   if (ui.tab !== tab) history.pushState({ tab: tab }, "");
-  ui.tab = tab; ui.sess = null; ui.les = null; ui.pstats = false; ui.sec = null; ui.cert = null; render(); scrollTo(0, 0);
+  ui.tab = tab; ui.psub = null; ui.sess = null; ui.les = null; ui.pstats = false; ui.sec = null; ui.cert = null; render(); scrollTo(0, 0);
 }
 window.addEventListener("popstate", e => {
+  if (ui.psub) { ui.psub = null; render(); return; }
   if (ui.les) { ui.les = null; render(); return; }
   if (ui.sec) { if (ui.cert) ui.cert = null; else ui.sec = null; render(); return; }
   if (ui.pstats) { ui.pstats = false; render(); return; }
@@ -693,6 +703,9 @@ function closeSheet() { const s = $("#sheet"); s.classList.remove("open"); s.inn
 /* ================= amallar ================= */
 const ACT = {
   tab: el => go(el.dataset.v),
+  plv: el => { const l = el.dataset.v, cur = ui.popen[l] !== undefined ? ui.popen[l] : l === PL[Math.min(pcur(), PL.length - 1)].l; ui.popen[l] = !cur; render(); },
+  psub: el => { ui.psub = el.dataset.v; history.pushState({ tab: ui.tab, psub: 1 }, ""); render(); scrollTo(0, 0); },
+  pback: () => history.back(),
   openSrc: el => { ui.lsrc = el.dataset.v; ui.q = ""; ui.lim = 60; go("library"); },
   lsrc: el => { ui.lsrc = el.dataset.v; ui.lim = 60; render(); },
   psrc: el => { ui.psrc = el.dataset.v; render(); },
@@ -841,12 +854,15 @@ function viewPath() {
   const cur = pcur(), at = PL[Math.min(cur, PL.length - 1)], nDone = Object.keys(S.path.done).filter(id => PL.some(x => x.id === id)).length;
   const lsAt = PL.filter(x => x.l === at.l), dAt = lsAt.filter(x => pdone(x.id)).length, st = streakNow();
   const dots = weekDots().map(d => `<div class="wdot${d.on ? " on" : ""}${d.today ? " now" : ""}${d.fut ? " fut" : ""}"><i>${d.on ? ic("check", 16) : ""}</i><span>${d.n}</span></div>`).join("");
-  const head = `<div class="pth-head${ui.pexp ? " open" : ""}"><button class="ph-row" data-a="pHead"><span class="ph-t"><b>Daraja ${at.l}</b><small>${LV_NAME[at.l]} · ${dAt}/${lsAt.length} dars</small></span><span class="ph-fl">${ic("flame", 22)}<b>${st}</b></span><span class="ph-ch">${ic("chevd", 22)}</span></button>
+  const head = `<div class="pth-head${ui.pexp ? " open" : ""}"><button class="ph-row" data-a="pHead"><span class="ph-t"><b>Daraja ${at.l}</b><small>Keyingi dars: ${at.i}</small></span><span class="ph-fl">${ic("flame", 22)}<b>${st}</b></span><span class="ph-ch">${ic("chevd", 22)}</span></button>
     ${ui.pexp ? `<div class="ph-more"><div class="wdots">${dots}</div><button class="btn soft" data-a="pStats">${ic("chart", 20)} Statistikani ko'rish</button></div>` : ""}</div>`;
   let body = "";
   LEVELS.forEach(l => {
     const ls = PL.filter(x => x.l === l), dn = ls.filter(x => pdone(x.id)).length;
-    body += `<div class="pth-lv${dn === ls.length ? " full" : ""}"><b>${l}</b><span>${LV_NAME[l]} · ${dn}/${ls.length} dars</span></div><div class="pth-nodes">`;
+    const open = ui.popen[l] !== undefined ? ui.popen[l] : l === at.l;
+    body += `<button class="pth-lv${dn === ls.length ? " full" : ""}${open ? " open" : ""}" data-a="plv" data-v="${l}" aria-expanded="${open}"><b>${l}</b><span>${LV_NAME[l]} · ${dn}/${ls.length} dars</span><i class="lvc">${ic("chevd", 20)}</i></button>`;
+    if (!open) return;
+    body += `<div class="pth-nodes">`;
     ls.forEach((x, k) => {
       const gi = PL.indexOf(x), d = pdone(x.id), isCur = gi === cur, lock = gi > cur;
       const off = [0, 44, 66, 44, 0, -44, -66, -44][k % 8];
