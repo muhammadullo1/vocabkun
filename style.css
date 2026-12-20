@@ -542,3 +542,11 @@ button.pth-lv:first-of-type{margin-top:0}
   .pdir{border-top:0;border-left:2px solid var(--line);padding:0 8px 0 18px;min-width:330px}
   .pgrid{grid-template-columns:repeat(3,1fr)}
 }
+
+/* ===== surish animatsiyasi ===== */
+#app{touch-action:pan-y pinch-zoom}
+@keyframes swl{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes swr{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+#app.swl{animation:swl .22s ease-out}
+#app.swr{animation:swr .22s ease-out}
+@media (prefers-reduced-motion:reduce){#app.swl,#app.swr{animation:none}}

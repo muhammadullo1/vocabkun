@@ -85,6 +85,8 @@ let S = clone(DEF);
 let U = null;
 let sync = "", syncErr = "";
 const ui = { psub: null, sec: null, cert: null, pexp: false, popen: {}, pstats: false, cal: null, les: null, tab: "home", lsrc: "all", psrc: "all", q: "", lim: 60, sess: null, pushed: false, notifMsg: "" };
+const TABS = ["home", "library", "path", "practice", "profile"];
+{ const t0 = lsGet("wu_tab"); if (TABS.includes(t0)) ui.tab = t0; }
 const hasCfg = !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey);
 let fbAuth = null, fbDb = null;
 
@@ -669,9 +671,30 @@ function render() {
   const c = document.querySelector(".chip.on"); if (c) c.scrollIntoView({ inline: "center", block: "nearest" });
 }
 function go(tab) {
+  if (TABS.includes(tab)) lsSet("wu_tab", tab);
   if (ui.tab !== tab) history.pushState({ tab: tab }, "");
   ui.tab = tab; ui.psub = null; ui.sess = null; ui.les = null; ui.pstats = false; ui.sec = null; ui.cert = null; render(); scrollTo(0, 0);
 }
+/* ----- tablar orasida surish (chapga/o'ngga) ----- */
+(function () {
+  let x0 = 0, y0 = 0, t0 = 0, ok = false;
+  const blocked = el => !!(el && el.closest && el.closest("input,textarea,select,.hscroll,.chips,.flipper,.wkchart,#sheet,[data-noswipe]"));
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) { ok = false; return; }
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); ok = !blocked(e.target);
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if (!ok) return; ok = false;
+    if (!U || ui.sess || ui.les || ui.sec || ui.cert || ui.pstats || ui.psub) return;
+    const sh = $("#sheet"); if (sh && sh.classList.contains("open")) return;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6 || Date.now() - t0 > 700) return;
+    const n = TABS.indexOf(ui.tab) + (dx < 0 ? 1 : -1);
+    if (n < 0 || n >= TABS.length) return;
+    go(TABS[n]);
+    const ap = $("#app"); ap.classList.remove("swl", "swr"); void ap.offsetWidth; ap.classList.add(dx < 0 ? "swl" : "swr");
+  }, { passive: true });
+})();
 window.addEventListener("popstate", e => {
   if (ui.psub) { ui.psub = null; render(); return; }
   if (ui.les) { ui.les = null; render(); return; }
