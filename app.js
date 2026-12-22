@@ -242,9 +242,9 @@ async function initFirebase() {
   if (!hasCfg) return false;
   try {
     const B = "https://www.gstatic.com/firebasejs/10.12.2/";
-    await loadScript(B + "firebase-app-compat.js");
+    if (!window.firebase) await loadScript(B + "firebase-app-compat.js");
     await Promise.all([loadScript(B + "firebase-auth-compat.js"), loadScript(B + "firebase-firestore-compat.js")]);
-    firebase.initializeApp(window.FIREBASE_CONFIG);
+    if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
     fbAuth = firebase.auth(); fbDb = firebase.firestore();
     return true;
   } catch (e) { return false; }
@@ -307,7 +307,7 @@ setInterval(() => {
 /* ================= UI bo'laklari ================= */
 let toastT = null;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2800); }
-const speak = t => { try { const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} };
+const speak = (t, rate) => { try { const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = rate || 1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} };
 const firstName = () => U && U.guest ? "Do'st" : (U && U.name ? U.name.split(" ")[0] : (U && U.email ? U.email.split("@")[0] : "Do'st"));
 function avatar() {
   if (U && U.photo) return `<img class="av" src="${esc(U.photo)}" referrerpolicy="no-referrer" alt="">`;
@@ -346,6 +346,12 @@ function dueBanner() {
   const n = itemsFor("due").length;
   return n ? `<button class="hrow hot" data-a="startDue"><span class="mi">${ic("repeat", 22)}</span><span class="mid"><b>Takrorlash vaqti</b><small>${n} ta so'z kutmoqda</small></span><i class="badge">${n}</i>${ic("chev", 20)}</button>` : "";
 }
+/* ----- ilovani o'rnatish taklifi va internet holati ----- */
+let installEvt = null;
+const installCard = () => installEvt && !lsGet("wu_noinstall") ? `<section class="card inst"><b>WordUz'ni o'rnating</b><div class="sub">Bosh ekrandan ochiladi va internetsiz ishlaydi</div><div class="inst-row"><button class="btn" data-a="install">O'rnatish</button><button class="btn soft" data-a="installLater">Keyinroq</button></div></section>` : "";
+const redrawHome = () => { if (U && !ui.sess && !ui.sec && ui.tab === "home") render(); };
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; redrawHome(); });
+window.addEventListener("appinstalled", () => { installEvt = null; redrawHome(); });
 function viewHome() {
   if (ui.sec) return viewSection();
   const goal = S.set.goal, t = todayCount(), st = streakNow(), w = wotd(), cnt = groupCounts();
@@ -356,8 +362,9 @@ function viewHome() {
   const tileOf = g => { const c = cnt[g.id] || { t: 0, k: 0 }; return `<button class="tile" data-a="openSrc" data-v="${esc(g.id)}"><span class="ti">${g.e ? esc(g.e) : ic("book")}</span><b>${esc(g.name)}</b><small>${c.k} / ${c.t}</small><div class="bar"><i style="width:${pct(c.k, c.t)}%"></i></div></button>`; };
   const rowOf = g => { const c = cnt[g.id] || { t: 0, k: 0 }; return `<button class="lrow" data-a="openSrc" data-v="${esc(g.id)}"><span class="ti" style="margin:0">${g.e ? esc(g.e) : ic("book")}</span><span class="mid"><b>${esc(g.name)}</b><div class="bar"><i style="width:${pct(c.k, c.t)}%"></i></div></span><span class="cnt">${c.k}/${c.t}</span></button>`; };
   const exam = typeOf("exam"), daily = typeOf("daily"), work = typeOf("work").concat(typeOf("phrases"));
-  return `<div class="brand"><img src="icon.svg" alt="" width="30" height="30"><b>WordUz</b></div><header class="top"><div class="who">${avatar()}<div style="min-width:0"><div class="sub">${greet()}</div><div class="name">${esc(firstName())}</div></div></div><button class="icon-btn" data-a="tab" data-v="profile" aria-label="Sozlamalar">${ic("sliders")}</button></header>
-  <div class="hgrid"><section class="hero"><div class="hero-row"><div><span class="streak">${ic("flame", 18)} ${st} kunlik seriya</span><div class="hero-big">${t}<span>/${goal}</span></div><div class="hero-sub">Bugun o'rganilgan yangi so'zlar</div></div><div class="ringbox">${ring(t / goal)}<span class="ringtxt">${Math.round(Math.min(1, t / goal) * 100)}%</span></div></div><button class="btn light" data-a="quick">Mashq boshlash ${ic("chev", 18)}</button></section>
+  return `<header class="hhead"><div class="brand"><img src="icon.svg" alt="" width="30" height="30"><b>WordUz</b></div><span class="schip">${ic("flame", 18)} ${st} kun seriya</span></header>
+  ${installCard()}
+  <div class="hgrid"><section class="card goal"><div class="sub">Bugungi maqsad</div><div class="goal-n">${t} / ${goal} <span>so'z</span></div><div class="bar"><i style="width:${Math.min(100, pct(t, goal))}%"></i></div><button class="btn" data-a="quick">${t ? "Davom etish" : "Mashq boshlash"} ${ic("chev", 18)}</button></section>
   ${dueBanner()}
   ${w ? `<section class="card wotd"><div class="sub">Kun so'zi</div><div class="wrow"><div><div class="big-en">${esc(w.en)}</div><div class="w-uz">${esc(w.uz)}</div>${w.ex ? `<div class="w-ex">${esc(w.ex)}</div>` : ""}</div><div class="w-act"><button class="round" data-a="say" data-en="${esc(w.en)}" aria-label="Talaffuz">${ic("volume", 20)}</button><button class="round fav${isFav(w.en) ? " on" : ""}" data-a="fav" data-en="${esc(w.en)}" aria-label="Sevimli">${ic("star", 20)}</button></div></div></section>` : ""}</div>
   <div class="sec"><h2>Bo'limlar</h2></div>
@@ -479,8 +486,8 @@ function listHTML() {
   return '<div class="wgrid">' + L.slice(0, ui.lim).map(wordRow).join("") + '</div>' + (L.length > ui.lim ? `<button class="btn soft" data-a="more">Yana ko'rsatish</button>` : "");
 }
 function viewLibrary() {
-  return `<header class="top"><h1>So'zlarim</h1><button class="icon-btn" data-a="addWord" aria-label="So'z qo'shish">${ic("plus")}</button></header>
-  <div class="card lfind"><div class="search">${ic("search", 18)}<input id="q" type="search" placeholder="Qidirish: inglizcha yoki o'zbekcha" value="${esc(ui.q)}" autocomplete="off"></div>${picker(ui.lsrc, "lsrc")}</div>
+  return `<header class="top"><h1>So'zlar</h1><button class="icon-btn" data-a="addWord" aria-label="So'z qo'shish">${ic("plus")}</button></header>
+  <div class="card lfind">${picker(ui.lsrc, "lsrc")}</div><div class="search">${ic("search", 18)}<input id="q" type="search" placeholder="Qidirish: inglizcha yoki o'zbekcha" value="${esc(ui.q)}" autocomplete="off"></div>
   <div id="list">${listHTML()}</div>`;
 }
 
@@ -606,9 +613,9 @@ function viewSess() {
   const top = `<div class="sess-top"><button class="icon-btn" data-a="endSess" aria-label="Yopish">${ic("x")}</button><div class="bar"><i style="width:${s.i / n * 100}%"></i></div><span>${Math.min(s.i + (s.mode === "match" ? 0 : 1), n)}/${n}</span></div>`;
   if (s.mode === "cards") {
     return top + `<div class="flipwrap"><div class="flipper${s.flip ? " is" : ""}" id="flipper" data-a="flip">
-      <div class="face"><span class="gtag">${esc(gLabel(w.g))}</span><button class="mini say" data-a="say" data-en="${esc(w.en)}" aria-label="Talaffuz">${ic("volume", 20)}</button><div class="big">${esc(front)}</div><div class="hint">Ag'darish uchun bosing</div></div>
+      <div class="face"><span class="gtag">${esc(gLabel(w.g))}</span><div class="big">${esc(front)}</div><button class="round say2" data-a="say" data-en="${esc(w.en)}" aria-label="Talaffuz">${ic("volume", 24)}</button><div class="hint">Ag'darish uchun bosing</div></div>
       <div class="face back"><button class="mini say" data-a="say" data-en="${esc(w.en)}" aria-label="Talaffuz">${ic("volume", 20)}</button><div class="big">${esc(back)}</div>${w.ex ? `<div class="ex">${esc(w.ex)}</div>` : ""}${synHTML(w, "ex syn")}</div></div></div>
-      <div class="row2"><button class="btn no" data-a="cardNo">Bilmayman</button><button class="btn ok" data-a="cardYes">Bilaman</button></div><p class="keys">Klaviatura: Probel — ag'darish · ← Bilmayman · → Bilaman · Esc — chiqish</p>`;
+      <div class="row2"><button class="btn plain" data-a="cardNo">Bilmayman</button><button class="btn" data-a="cardYes">Bilaman</button></div><p class="keys">Klaviatura: Probel — ag'darish · ← Bilmayman · → Bilaman · Esc — chiqish</p>`;
   }
   if (s.mode === "quiz") {
     return top + `<div class="card q-card"><span class="gtag">${esc(gLabel(w.g))}</span><div class="big">${esc(front)}</div></div>` +
@@ -616,14 +623,14 @@ function viewSess() {
       (s.ans !== null ? `<button class="btn" data-a="next">Keyingisi ${ic("chev", 18)}</button>` : "") + `<p class="keys">1–4 — javob tanlash · Enter — keyingisi · Esc — chiqish</p>`;
   }
   const r = s.res, fl = s.mode === "fill", ls = s.mode === "listen";
-  const qHTML = fl ? `<div class="card q-card"><span class="gtag">${esc(gLabel(w.g))}</span><div class="big sm">${esc(blankOf(w))}</div><div class="sub" style="margin-top:10px">${esc(w.uz)}</div></div>`
-    : ls ? `<div class="card q-card c"><div class="sub">Eshiting va yozing</div><button class="round big-say" data-a="say" data-en="${esc(w.en)}" aria-label="Qayta eshitish">${ic("volume", 34)}</button></div>`
-    : `<div class="card q-card"><span class="gtag">${esc(gLabel(w.g))}</span><div class="big">${esc(front)}</div></div>`;
+  const qHTML = fl ? `<div class="card q-card"><span class="gtag">${esc(gLabel(w.g))}</span><div class="big sm">${esc(blankOf(w))}</div><div class="sub" style="margin-top:10px">Tushib qolgan so'z: ${esc(w.uz)}</div></div>`
+    : ls ? `<div class="card q-card listen"><button class="play" data-a="say" data-en="${esc(w.en)}" aria-label="Eshitish">${ic("volume", 36)}</button><div class="sub">Eshiting va eshitganingizni yozing</div><button class="tlink acc" data-a="saySlow" data-en="${esc(w.en)}">Sekinroq eshitish</button></div>`
+    : `<div class="card q-card"><span class="gtag">${esc(gLabel(w.g))}</span><div class="big">${esc(front)}</div><div class="sub" style="margin-top:8px">${en2uz ? "O'zbekcha" : "Inglizcha"} tarjimasini yozing</div></div>`;
   const shown = (fl || ls) ? w.en + " — " + w.uz : back;
   const ph = (fl || ls) ? "Inglizcha so'z" : (en2uz ? "O'zbekcha tarjimasi" : "Inglizcha tarjimasi");
   return top + qHTML + `
     ${r ? `<div class="fb ${r.ok ? "ok" : "no"}">${r.ok ? "To'g'ri!" : (r.shown ? "Javob:" : "Noto'g'ri")}<small>${esc(shown)}</small></div><button class="btn" data-a="next" id="nextBtn">Keyingisi ${ic("chev", 18)}</button>`
-      : `<form id="tf" autocomplete="off"><input class="field" id="ans" placeholder="${ph}" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="row2" style="margin-top:12px"><button type="button" class="btn soft" data-a="reveal">Ko'rsat</button><button class="btn">Tekshirish</button></div></form>`}`;
+      : `<form id="tf" autocomplete="off"><input class="field" id="ans" placeholder="${ph}" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" style="margin-top:12px">Tekshirish</button><button type="button" class="tlink" data-a="reveal">Bilmayman, javobni ko'rsat</button></form>${fl ? `<details class="yordam"><summary>Yordam</summary>Birinchi harfi "${esc(w.en.charAt(0))}"</details>` : ""}`}`;
 }
 
 function levelOutcome(lv) {
@@ -651,8 +658,8 @@ function matchView(s, n) {
     return `<button class="mt${cls}" data-a="mt" data-side="${side}" data-k="${esc(k)}"${got ? " disabled" : ""}>${esc(t)}</button>`;
   };
   return `<div class="sess-top"><button class="icon-btn" data-a="endSess" aria-label="Yopish">${ic("x")}</button><div class="bar"><i style="width:${s.i / n * 100}%"></i></div><span>${s.i}/${n}</span></div>
-    <p class="sub c" style="margin-bottom:12px">Chap va o'ng ustundan bittadan bosib juftlang</p>
-    <div class="mtgrid"><div>${m.L.map(k => cell("L", k)).join("")}</div><div>${m.R.map(k => cell("R", k)).join("")}</div></div>`;
+    <h2 class="mt-h">Juftini toping</h2><p class="sub" style="margin:0 0 12px">Chap va o'ng ustundan bittadan bosing</p>
+    <div class="mtgrid">${m.L.map((k, i) => cell("L", k) + cell("R", m.R[i])).join("")}</div>`;
 }
 function navHTML() {
   const t = [["home", "Bosh", "home"], ["library", "So'zlar", "book"], ["path", "Xarita", "map"], ["practice", "Mashq", "zap"], ["profile", "Profil", "user"]];
@@ -708,16 +715,16 @@ window.addEventListener("popstate", e => {
 const OB_LV = ["Bilmayman", "A1", "A2", "B1", "B2", "C1"], OB_GOAL = ["Umumiy ingliz tili", "IELTS", "SAT", "TOEFL", "Ish va karyera", "Chet elda o'qish", "Boshqa"];
 function showOnb(must) {
   if (!U || U.guest) return;
-  const P = S.prof || {}, opt = (a, v, ph) => `<option value="">${ph}</option>` + a.map(x => `<option${x === v ? " selected" : ""}>${esc(x)}</option>`).join("");
+  const P = S.prof || {}, chips = (name, a, v) => `<div class="obc">${a.map(x => `<label><input type="radio" name="${name}" value="${esc(x)}"${x === v ? " checked" : ""}><span>${esc(x)}</span></label>`).join("")}</div>`;
   openSheet(`<h3 style="margin:0 0 4px">${must ? "Tanishib olaylik" : "Ma'lumotlarim"}</h3>
   <p class="sub" style="margin:0 0 10px">Ism-familiyangiz sertifikatda yoziladi. Boshqa maydonlar ixtiyoriy.</p>
   <label class="l">Ism Familiya *</label><input class="field" id="ob-n" maxlength="40" autocomplete="name" value="${esc(P.n || U.name || "")}" placeholder="Masalan: Ali Valiyev">
   <label class="l">Tug'ilgan yil</label><input class="field" id="ob-y" type="number" inputmode="numeric" min="1940" max="2020" value="${esc(P.y || "")}" placeholder="Masalan: 2005">
-  <label class="l">Ingliz tili darajangiz</label><select class="field" id="ob-l">${opt(OB_LV, P.l, "Tanlang")}</select>
-  <label class="l">Maqsadingiz</label><select class="field" id="ob-g">${opt(OB_GOAL, P.g, "Tanlang")}</select>
+  <label class="l">Ingliz tili darajangiz</label>${chips("ob-l", OB_LV, P.l)}
+  <label class="l">Maqsadingiz</label>${chips("ob-g", OB_GOAL, P.g)}
   <p class="sub" style="margin:10px 0">Bu ma'lumotlar hisobingiz bilan saqlanadi va ilova egasiga ko'rinadi (faqat statistika va sertifikat uchun).</p>
   <button class="btn" data-a="onbSave">Saqlash</button>${must ? "" : `<button class="btn soft" style="margin-top:8px" data-a="closeSheet">Bekor qilish</button>`}`);
-  if (must) { const sc = document.querySelector("#sheet .scrim"); if (sc) sc.removeAttribute("data-a"); }
+  if (must) { $("#sheet .panel").classList.add("full"); const sc = document.querySelector("#sheet .scrim"); if (sc) sc.removeAttribute("data-a"); }
 }
 /* ----- pastki oyna (o'z so'z qo'shish) ----- */
 function openSheet(html) { const s = $("#sheet"); s.innerHTML = `<div class="scrim" data-a="closeSheet"></div><div class="panel">${html}</div>`; s.classList.add("open"); }
@@ -777,6 +784,7 @@ const ACT = {
   importData: () => { const f = $("#impf"); if (f) f.click(); },
   endSess: () => { if (ui.pushed) history.back(); else { ui.sess = null; render(); } },
   flip: () => { const f = $("#flipper"); if (f) { ui.sess.flip = !ui.sess.flip; f.classList.toggle("is", ui.sess.flip); } },
+  saySlow: el => speak(el.dataset.en, 0.6),
   cardYes: () => { const s = ui.sess; answerResult(s.q[s.i], true); advance(); },
   cardNo: () => { const s = ui.sess; answerResult(s.q[s.i], false); advance(); },
   pick: el => { const s = ui.sess; if (s.ans !== null) return; const i = +el.dataset.v; s.ans = i; answerResult(s.q[s.i], s.opts[i].en === s.q[s.i].en); render(); },
@@ -1023,7 +1031,7 @@ function viewLes() {
     const m = g.rounds[g.r], n = L.p.ws.length;
     const L1 = shuffle0(m, g.r, 1), R1 = shuffle0(m, g.r, 2);
     const cell = (w, side) => { const key = side + w.en, got = g.got.includes(w.en), sel = g.sel && g.sel.side === side && g.sel.en === w.en, bad = g.bad && g.bad.includes(key); return `<button class="mt${got ? " got" : sel ? " sel" : ""}${bad ? " bad" : ""}" data-a="lmTap" data-side="${side}" data-en="${esc(w.en)}"${got ? " disabled" : ""}>${esc(side === "L" ? w.en : w.uz)}</button>`; };
-    return lesTop(L, "Moslashtirish", g.r, g.rounds.length) + `<p class="q-h">So'zlarni tarjimasi bilan moslang</p><div class="mtgrid"><div>${L1.map(w => cell(w, "L")).join("")}</div><div>${R1.map(w => cell(w, "R")).join("")}</div></div>`;
+    return lesTop(L, "Moslashtirish", g.r, g.rounds.length) + `<p class="q-h">So'zlarni tarjimasi bilan moslang</p><div class="mtgrid">${L1.map((w, i) => cell(w, "L") + cell(R1[i], "R")).join("")}</div>`;
   }
   if (t === "quiz") {
     return lesTop(L, "Quiz", g.i, g.q.length) + `<div class="card bigw">${esc(w0.en)}${spk(w0.en)}</div>` +
@@ -1070,7 +1078,7 @@ const PART_I = { play: ["cards", "o'rganish, moslashtirish, quiz va imlo"], read
 function lessonSheet(id) {
   const p = findLes(id), d = pdone(id), ps = partsFor(p), nd = ps.filter(k => partDone(id, k)).length, TN = p.kind === "tense";
   openSheet(`<div class="ls-h"><h2>${esc(lname(p))}</h2>${p.l === "Z" ? (TN ? `<span class="chip2 g">Grammatika</span>` : "") : `<span class="chip2">${p.ws.length} so'z</span><span class="chip2 g">${p.l}</span>`}${d ? `<span class="pstars" style="margin-left:auto">${[1, 2, 3].map(n => `<i class="${n <= d.s ? "f" : ""}">★</i>`).join("")}</span>` : ""}</div>
-  ${TN || ps.length === 1 ? "" : `<div class="ls-sec"><span>QAYSI BIRINI BOSHLAYSIZ?</span><em>${nd}/${ps.length}</em></div><p class="sub" style="margin:0 0 12px">Hammasi majburiy. Tartibini o'zingiz tanlang.</p>`}
+  ${TN || ps.length === 1 ? "" : `<div class="ls-sec"><span>QAYSI BIRINI BOSHLAYSIZ?</span><em>${nd}/${ps.length}</em></div><p class="sub" style="margin:0 0 12px">Hammasi majburiy. Tartibini o'zingiz tanlang.</p><div class="bar" style="margin:0 0 6px"><i style="width:${nd / ps.length * 100}%"></i></div><p class="lprog">${nd} / ${ps.length} bajarildi</p>`}
   ${ps.map(k => `<button class="ls-row ls-btn${partDone(id, k) ? " done" : ""}" data-a="lesGo" data-id="${id}" data-part="${k}"><span class="mi">${ic(PART_I[k][0], 24)}</span><span><b>${TN ? "Zamon darsi" : PART_N[k]}</b><small>${TN ? "tushuntirish va gap tuzish mashqlari" : (k === "play" ? p.ws.length + " so'z · " : "") + PART_I[k][1]}</small></span><em class="tag${partDone(id, k) ? " g" : " y"}">${partDone(id, k) ? "bajarildi" : "majburiy"}</em></button>`).join("")}`);
 }
 Object.assign(ACT, {
@@ -1095,7 +1103,7 @@ Object.assign(ACT, {
   certOpen: el => { ui.cert = el.dataset.v; history.pushState({ tab: "home", sec: 1 }, ""); render(); scrollTo(0, 0); },
   onbSave: () => { const n = ($("#ob-n").value || "").trim().replace(/\s+/g, " ").slice(0, 40); if (n.length < 3 || !/\s/.test(n)) { toast("Ism va familiyangizni yozing"); return; }
     const y = ($("#ob-y").value || "").trim(); if (y && (+y < 1940 || +y > 2020)) { toast("Tug'ilgan yilni to'g'ri yozing"); return; }
-    S.prof = { n, y, l: $("#ob-l").value, g: $("#ob-g").value, t: Date.now() }; lsSet("worduz_cname", n); persist(); closeSheet(); toast("Saqlandi"); render(); },
+    S.prof = { n, y, l: ($("input[name=ob-l]:checked") || {}).value || "", g: ($("input[name=ob-g]:checked") || {}).value || "", t: Date.now() }; lsSet("worduz_cname", n); persist(); closeSheet(); toast("Saqlandi"); render(); },
   onb: () => showOnb(false),
   certName: () => { const v = prompt("Sertifikatdagi ismingiz:", certName()); if (v !== null) { lsSet("worduz_cname", v.trim().slice(0, 40)); if (v.trim()) { S.prof.n = v.trim().slice(0, 40); S.prof.t = Date.now(); persist(); } render(); } },
   certDl: async el => { try { const lg = await certImg(); certPng(el.dataset.v, lg).toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "worduz-sertifikat-" + el.dataset.v + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Sertifikat saqlandi"); }); } catch (e) { toast("Saqlab bo'lmadi"); } },
@@ -1204,19 +1212,32 @@ document.addEventListener("keydown", e => {
 });
 
 /* ================= ishga tushirish ================= */
-(async function boot() {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-  history.replaceState({ tab: "home" }, "");
-  const cached = readJSON("lugat2_user");
-  if (cached && cached.id) { U = cached; loadLocal(); }
-  render();
+let connecting = false;
+async function connect() {
+  if (fbAuth || connecting) return;
+  connecting = true;
   const ok = await initFirebase();
+  connecting = false;
   if (!ok) return;
   try { await fbAuth.getRedirectResult(); } catch (e) { toast(authErrMsg(e)); }
   fbAuth.onAuthStateChanged(u => {
     if (u) onUser(u);
     else if (U && !U.guest) { U = null; lsDel("lugat2_user"); S = clone(DEF); resetItems(); render(); }
   });
+}
+window.addEventListener("online", () => { if (fbAuth) pushRemote(); else connect(); });
+window.addEventListener("offline", () => toast("Internet yo'q. Natijalar shu qurilmada saqlanadi."));
+Object.assign(ACT, {
+  install: async () => { const e = installEvt; if (!e) return; installEvt = null; e.prompt(); await e.userChoice; redrawHome(); },
+  installLater: () => { lsSet("wu_noinstall", "1"); render(); }
+});
+(async function boot() {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  history.replaceState({ tab: "home" }, "");
+  const cached = readJSON("lugat2_user");
+  if (cached && cached.id) { U = cached; loadLocal(); }
+  render();
+  await connect();
 })();
 
 })();

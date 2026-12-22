@@ -1,13 +1,13 @@
-const CACHE = "lugat-v34";
+const CACHE = "lugat-v36";
 const FILES = [
-  "./", "index.html", "style.css", "app.js", "words.js", "zero.js", "grammar-check.js", "tenses1.js", "tenses2.js", "texts-read.js", "texts-read2.js", "texts-listen.js", "config.js",
+  "./", "style.css", "app.js", "words.js", "zero.js", "grammar-check.js", "tenses1.js", "tenses2.js", "texts-read.js", "texts-read2.js", "texts-listen.js", "config.js",
   "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "pack-business.js", "pack-medical.js", "pack-family.js", "pack-home.js", "pack-food.js", "pack-shopping.js", "pack-city.js", "pack-body.js", "pack-nature.js", "pack-school.js", "pack-tech.js", "pack-hobbies.js", "pack-jobs.js", "pack-clothes.js", "pack-transport.js", "pack-travel.js", "pack-money.js", "pack-feelings.js", "pack-ielts.js", "pack-toefl.js", "pack-sat.js", "pack-sat-cp.js", "pack-sat-st.js", "syn.js", "pack-gre.js", "pack-awl.js", "pack-phrases-daily.js", "pack-phrases-travel.js"
 ];
 
+/* Hamma fayl saqlanmaguncha yangi versiya o'rnatilmaydi */
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))));
-  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -16,16 +16,18 @@ self.addEventListener("activate", e => {
   self.clients.claim();
 });
 
-/* Tarmoq birinchi, internet bo'lmasa keshdan */
+/* Avval keshdan (internetsiz va sekin internetda ham darhol ochiladi),
+   orqada yangisi yuklanib, keyingi ochishda ko'rinadi */
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request).then(r => {
-      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
-      return r;
-    }).catch(() => caches.match(e.request).then(m => m || caches.match("index.html")))
-  );
+  if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/__/")) return;
+  const nav = e.request.mode === "navigate";
+  const fresh = fetch(e.request, { cache: "no-cache" }).then(async r => {
+    if (r.ok) await (await caches.open(CACHE)).put(nav ? "./" : e.request, r.clone());
+    return r;
+  });
+  e.waitUntil(fresh.catch(() => {}));
+  e.respondWith(caches.open(CACHE).then(c => c.match(nav ? "./" : e.request)).then(hit => hit || fresh));
 });
 
 self.addEventListener("notificationclick", e => {
